@@ -1,5 +1,5 @@
 import R from '@dimforge/rapier3d-compat'
-import {t,ramps,stairs,damp,curve,halfWidth,checkpoints} from './config.js'
+import {t,ramps,stairs,damp,curve,steeringRate,halfWidth,checkpoints} from './config.js'
 function surface(x,d,y){
  for(const [start,len,rise,c,width,deck] of ramps){
   const u=d-start
@@ -9,8 +9,9 @@ function surface(x,d,y){
  }
  return [0,0]
 }
-export async function createRide(){
- await R.init()
+let ready
+export async function createRide(start={x:0,d:0}){
+ await (ready??=R.init())
  // Resolve gravity along and perpendicular to the test slope.
  const g=t.gravity/Math.hypot(1,t.grade)
  const world=new R.World({x:0,y:-g,z:-g*t.grade})
@@ -54,9 +55,9 @@ export async function createRide(){
   }
  }
  function reset(){
-  body.setTranslation({x:0,y:t.radius,z:0},true)
+  body.setTranslation({x:start.x,y:t.radius,z:-start.d},true)
   body.setLinvel({x:0,y:0,z:0},true)
-  Object.assign(s,{x:0,y:0,d:0,speed:0,yaw:0,steer:0,lean:0,pitch:0,ground:true,
+  Object.assign(s,{x:start.x,y:0,d:start.d,speed:0,yaw:0,steer:0,lean:0,pitch:0,ground:true,
    spin:0,flip:0,rotation:0,crank:0,crash:'',recovery:0,crashes:0,elapsed:0,cp:0,sprint:false,notice:0,started:false,done:false,compression:0,slope:0,
    whip:0,table:0,airtime:0,trick:'',flash:0,bump:0,landings:0})
  }
@@ -68,26 +69,23 @@ export async function createRide(){
   s.sprint=sprint&&!keys.KeyS&&s.ground
   if(keys.KeyW||sprint||jump)s.started=true
   const v=body.linvel(),grip=s.ground?1:t.air
-  const input=Number(!!keys.KeyD)-Number(!!keys.KeyA)
+  const input=keys.stick??(Number(!!keys.KeyD)-Number(!!keys.KeyA))
   s.steer=damp(s.steer,input,t.response,h)
   if(!s.started)return
   s.elapsed+=h
   s.notice=Math.max(0,s.notice-h)
-  const bend=curve(s.d)
-  const steer=s.steer*Math.min(1,s.speed/3)
-  // Steering is relative to the road tangent. Excess speed pushes the bike out of turns.
-  const skid=Math.max(0,s.speed-t.cornerSpeed)
-  const drift=bend*(s.ground?skid*1.28:s.speed)
-  s.yaw+=h*(grip*steer*t.turn/(1+s.speed/22)-drift)
-  s.yaw=damp(s.yaw,0,grip*(input?1.45:3.1),h)
-  s.yaw=Math.max(-t.heading,Math.min(t.heading,s.yaw))
-  s.lean=damp(s.lean,-Math.max(-1,Math.min(1,steer+bend*s.speed*.63))*t.lean*Math.min(1,s.speed/10),8,h)
+  const oldD=s.d
+  // Integrate only the rider's steering in world space. Subtract the road
+  // rotation when projecting that heading into course-relative coordinates.
+  const yawRate=grip*s.steer*steeringRate(s.speed)
+  s.yaw+=h*yawRate
+  s.lean=damp(s.lean,-s.steer*t.lean*Math.min(1,s.speed/10),8,h)
   const steps=stairs.find(([a,n])=>s.d>=a&&s.d<a+n*t.stepDepth)
   s.bump=steps&&s.ground?t.stairKick*Math.sin(6.283*(s.d-steps[0])/t.stepDepth):0
   const drive=keys.KeyS?-t.brake:sprint?t.sprint:keys.KeyW?t.pedal:0
   const loss=t.rolling+g*s.slope+(steps?.42:0)
   const speed=Math.max(0,Math.min(t.max,s.speed+h*((drive-loss)*Number(s.ground)-t.drag*s.speed**2)))
-  const heading=damp(Math.atan2(v.x,-v.z||1e-9),s.yaw,t.grip*grip,h)
+  const heading=s.yaw
   if(s.ground)v.y=s.slope*speed*Math.cos(heading)
   if(jump&&s.ground){v.y=Math.max(t.jump,v.y+2);s.ground=false;s.airtime=0;s.trick='';s.flash=0}
   body.setLinvel({x:speed*Math.sin(heading),y:v.y,z:-speed*Math.cos(heading)},true)
@@ -98,6 +96,8 @@ export async function createRide(){
   world.step()
   const p=body.translation(),vel=body.linvel()
   s.x=p.x;s.d=-p.z;s.y=Math.max(0,p.y-t.radius)
+  s.yaw-=curve((s.d+oldD)*.5)*(s.d-oldD)
+  s.yaw=Math.max(-t.heading,Math.min(t.heading,s.yaw))
   s.speed=Math.hypot(vel.x,vel.z)
   if(keys.KeyS&&s.speed<.05)s.speed=0
   // Arcade suspension follows the ramp profile. Preserve lip velocity in free flight.

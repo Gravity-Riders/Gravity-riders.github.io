@@ -47,3 +47,9 @@ body:has(footer:not([hidden])) #route{display:none}
 #status{bottom:13vh;left:auto;right:3vw;transform:none;background:#101b20de;color:#fff;padding:9px 12px;font-size:12px}#status kbd{color:var(--lime);background:#ffffff12}
 
 body:before{transition:box-shadow .25s}body.impact:before{box-shadow:inset 0 0 10vw #b52d1459}body.impact #hint{border-color:#f65c32}
+
+#standing{position:absolute;left:3vw;top:calc(4vh + 77px);display:grid;padding:9px 14px;gap:2px;min-width:108px;background:#0d161bd9;border-left:3px solid var(--lime);border-radius:0 6px 6px 0}
+#standing span{font-size:10px;letter-spacing:1.3px}
+#place{font:italic 900 26px Arial}
+#gap{color:var(--lime)}
+section{max-height:100vh;overflow:auto}

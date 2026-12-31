@@ -35,7 +35,7 @@ export function landscape(scene){
    obj.position.set(x,h*.5,0);obj.scale.set(.095,h,.095)
    obj.rotation.set(Math.atan(t.grade),0,0);obj.updateMatrix()
    trunks.push(obj.matrix.clone().premultiply(base))
-   for(let i=0;i<22;i++){
+   for(let i=0;i<14;i++){
     const angle=rand()*Math.PI*2
     const size=1.25+rand()*1.64
     obj.position.set(x+Math.sin(angle)*.69,h-.52+rand()*1.64,Math.cos(angle)*.85+h*t.grade)
@@ -54,5 +54,5 @@ export function landscape(scene){
    scene.add(mesh);batches.push([a,mesh])
   }
  }
- return d=>{for(const [a,mesh] of batches)mesh.visible=d>a-114&&d<a+134}
+ return d=>{for(const [a,mesh] of batches)mesh.visible=d>a-78&&d<a+134}
 }

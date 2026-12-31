@@ -2,34 +2,37 @@ import * as T from 'three'
 import {frame,ribbon} from './track.js'
 import {t,ramps,stairs,turns,halfWidth,checkpoints,curve} from './config.js'
 import {landscape} from './streetscape.js'
-import {daylight,pavement} from './light.js'
 import {finish,sign} from './materials.js'
 
-export function slope(scene){
+export function slope(scene,{sky,road,wood,wall,stone}){
  const rnd=T.MathUtils.seededRandom
  rnd(408)
- daylight(scene)
- scene.fog=new T.FogExp2(0xded7ca,.0101)
- const sky=new T.Mesh(new T.SphereGeometry(540,48,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,
-  vertexShader:'varying vec3 v; void main(){v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 v;void main(){
-   vec3 p=normalize(v);
-   float r=distance(p,normalize(vec3(-.24,.24,-1.)));
-   vec3 c=mix(vec3(.98,.921,.828),vec3(.18,.44,.71),smoothstep(-.075,.48,p.y));
-   vec2 q=p.xz/max(.025,p.y+.035);
-   float mist=.5+.2*sin(2.7*q.y+1.9*sin(q.x))+.13*sin(q.x*3.5+q.y*4.7)+.075*sin(15.*q.y+q.x*6.);
-   c=mix(c,vec3(1.,.97,.92),smoothstep(.45,.88,mist)*.53*smoothstep(.02,.16,p.y));
-   gl_FragColor=vec4(c+vec3(1.,.77,.46)*(.055/(r+.014)+1.-smoothstep(.022,.024,r)),1.);
-  }`
+ scene.environment=sky
+ // Sample only the upper sky from the lighting panorama. Haze at the skyline
+ // hides the unrelated buildings at the HDRI shooting location.
+ const dome=new T.Mesh(new T.SphereGeometry(500,32,16),new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,uniforms:{panorama:{value:sky}},
+  vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 dir;uniform sampler2D panorama;
+   void main(){
+    vec3 p=normalize(dir);
+    float elevation=max(.0,p.y+.095);
+    vec2 uv=vec2(atan(p.z,p.x)*.15915494+.5,.59+elevation*.28);
+    vec3 light=texture2D(panorama,uv).rgb;
+    float r=distance(p,normalize(vec3(-.37,.28,-1.)));
+    vec3 c=mix(vec3(.699,.605,.469),light*1.21,smoothstep(.0,.26,elevation));
+    gl_FragColor=vec4(c+vec3(1.,.72,.35)*(.039/(r+.015)),1.);
+    #include <colorspace_fragment>
+   }`
  }))
- scene.add(sky)
+ scene.add(dome)
+ scene.environmentIntensity=.45
+ scene.fog=new T.FogExp2(0xd8cbc0,.0135)
  scene.add(new T.HemisphereLight(0xb3cbf1,0xd3b9a2,1.05))
  const sun=new T.DirectionalLight(0xffdda5,3.94)
  scene.add(sun,sun.target);sun.castShadow=true
- Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:112})
- sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.014;sun.shadow.bias=-.00012
- const road=finish('road'),wood=finish('wood'),wall=finish('wall'),stone=finish('concrete')
+ Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:112})
+ sun.shadow.mapSize.set(t.shadowSize,t.shadowSize);sun.shadow.normalBias=.014;sun.shadow.bias=-.00012
  const shutters=finish('shutter')
  const metal=new T.MeshStandardMaterial({roughness:.53,metalness:.24})
  const glass=new T.MeshStandardMaterial({roughness:.12,metalness:.62,envMapIntensity:2.1})
@@ -54,7 +57,7 @@ export function slope(scene){
   for(const [mat,items] of data){
    const mesh=new T.InstancedMesh(cube,mat,items.length)
    items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
-   mesh.castShadow=mat!==glass;mesh.receiveShadow=true
+   mesh.castShadow=mat===wall||mat===stone||mat===wood;mesh.receiveShadow=true
    mesh.computeBoundingSphere();chunks.push(mesh);scene.add(mesh)
   }
   data.clear()
@@ -62,7 +65,6 @@ export function slope(scene){
  const white=0xffffff,iron=0x393737,amber=0xe58922,tilt=Math.atan(t.grade)
  // Street segments and stair runs. The smooth collision envelope spans the tread noses.
  ribbon(scene,road)
- const reflect=pavement(scene,road)
  for(const [a,n] of stairs){
   flush()
   for(let j=0;j<n;j++){
@@ -235,12 +237,13 @@ export function slope(scene){
   flush()
  }
  const trees=landscape(scene)
- return (s,renderer,camera)=>{
+ const center=new T.Vector3()
+ return s=>{
   trees(s.d)
-  sky.position.setFromMatrixPosition(frame(s.d))
-  for(const mesh of chunks)mesh.visible=mesh.boundingSphere.distanceToPoint(sky.position)<132
-  sun.target.position.setFromMatrixPosition(frame(s.d+12))
+  center.setFromMatrixPosition(frame(s.d));dome.position.copy(center)
+  for(const mesh of chunks)mesh.visible=mesh.boundingSphere.distanceToPoint(center)<90
+  sun.target.position.setFromMatrixPosition(frame(s.d+7))
   sun.position.copy(sun.target.position).add(new T.Vector3(-19,31,-51))
-  reflect(renderer,camera,s)
+
  }
 }
