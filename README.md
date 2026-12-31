@@ -1,6 +1,6 @@
 # Gravity-riders.github.io
 
-**Ridgeline • Urban Descent • Phase 2**
+**Gravity Riders • Urban Descent • Phase 2**
 
 A single 2.4 km descent through eight fictional hillside districts. The course has 16 turns, 16 alley sections, 24 stair flights, 24 takeoffs including five raised decks and eight large jumps, and seven intermediate checkpoints.
 

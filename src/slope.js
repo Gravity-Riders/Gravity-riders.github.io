@@ -35,7 +35,7 @@ export function slope(scene){
  const glass=new T.MeshStandardMaterial({roughness:.12,metalness:.62,envMapIntensity:2.1})
  const flat=new T.MeshStandardMaterial()
  const stripe=sign('///   ///   ///','#151a1e','#f4ae39')
- const banner=sign('RIDGELINE','#242c31','#f2efdc')
+ const banner=sign('GRAVITY RIDERS','#242c31','#f2efdc')
  const race=sign('DOWNHILL','#98351d','#ffefde')
  const names=['OFICINA','CAFÉ','MERCADO','GARAGEM','MOTO','CENTRO']
  const signs=names.map((n,i)=>sign(n,['#6e241a','#28423e','#21445c'][i%3],'#f3e3be'))

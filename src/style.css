@@ -6,7 +6,7 @@ body:before{content:'';pointer-events:none;position:absolute;inset:0;background:
 #trick{position:absolute;top:16%;width:100%;text-align:center;font:italic 900 24px Arial;letter-spacing:1px;color:white;text-shadow:0 2px 8px #000}
 header,nav,footer,aside,#status,section{position:absolute}
 header{top:4vh;left:3vw;text-shadow:0 2px 9px #10242a55}
-.brand{display:flex;align-items:center;gap:8px;font:italic 1000 32px Arial;letter-spacing:-1.5px}
+.brand{display:flex;align-items:center;gap:8px;font:italic 1000 clamp(21px,2.8vw,32px) Arial;letter-spacing:-1.5px}
 svg,small{color:var(--lime)}
 .label{margin:6px 0 0 5px;font-size:11px;letter-spacing:2px}
 nav{right:3vw;top:4vh;display:flex;gap:8px}

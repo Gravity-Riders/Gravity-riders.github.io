@@ -36,7 +36,7 @@ export function racingKit(rider){
   ctx.fillStyle='#7d8886';ctx.fillRect(x,0,2,512)
  }
  ctx.fillStyle='#eee9dd';ctx.textAlign='center'
- ctx.font='bold 34px Arial';ctx.fillText('RIDGELINE',512,104)
+ ctx.font='bold 34px Arial';ctx.fillText('GRAVITY RIDERS',512,104,250)
  ctx.font='italic 900 192px Arial';ctx.fillText('27',508,312)
  ctx.fillStyle='#ca592b';ctx.fillRect(420,337,184,10)
  for(let y=0;y<512;y+=3){

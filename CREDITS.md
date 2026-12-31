@@ -7,7 +7,7 @@
 | Asphalt, plaster, wood, concrete, shutters and signs | OpenAI Codex | Procedural textures in src/materials.js | CC0 1.0 |
 | Street trees and foliage | OpenAI Codex | Original procedural geometry and foliage texture in src/streetscape.js | CC0 1.0 |
 | Sky illumination, contact shading and pavement reflections | OpenAI Codex | Procedural environment and shaders in src/light.js | CC0 1.0 |
-| Ridgeline mountain mark | OpenAI Codex | Original SVG in index.html | CC0 1.0 |
+| Gravity Riders mountain mark | OpenAI Codex | Original SVG in index.html | CC0 1.0 |
 
 The original placeholder artwork above is dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No external game assets, audio or fonts have been downloaded. The UI uses system fonts.
 
